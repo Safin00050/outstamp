@@ -5,9 +5,9 @@
   --surface-input: #FFFFFF;
   --surface-soft: #FBF9F7;
   --surface-chip: #F4EFEA;
-  --ink: #171B20;
-  --ink-secondary: #48515D;
-  --ink-muted: #6C7582;
+  --ink: #11151B;
+  --ink-secondary: #2F3845;
+  --ink-muted: #4A5565;
   --border: rgba(30, 26, 22, 0.085);
   --border-strong: rgba(30, 26, 22, 0.15);
   --primus: #F54B00;
@@ -62,29 +62,30 @@ body {
   background-color: var(--bg-peach-white);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-weight: 500;
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.56;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Signature Mixed Multi-Color Daylight Backdrop:
-   Warm Primus Peach + Crisp White + Deep Forest Green Pockets + Soft Indigo & Warm Honey */
+/* Rich Multi-Color Silk Daylight Backdrop:
+   Luminous Ivory-White Center + Warm Primus Peach-Orange + Lush Deep Emerald + Soft Honey & Sky-Indigo */
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   position: relative;
-  background-color: #FFF6F0;
+  background-color: #FFFBF8;
   background-image:
-    radial-gradient(48% 36% at 6% 4%, rgba(255, 162, 114, 0.42) 0%, rgba(255, 206, 178, 0.18) 54%, transparent 100%),
-    radial-gradient(44% 34% at 94% 10%, rgba(14, 107, 79, 0.24) 0%, rgba(52, 168, 128, 0.11) 52%, transparent 100%),
-    radial-gradient(38% 30% at 50% 0%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.35) 62%, transparent 100%),
-    radial-gradient(46% 38% at 10% 54%, rgba(11, 86, 63, 0.20) 0%, rgba(34, 139, 106, 0.08) 56%, transparent 100%),
-    radial-gradient(46% 38% at 90% 56%, rgba(245, 75, 0, 0.22) 0%, rgba(255, 166, 118, 0.10) 56%, transparent 100%),
-    radial-gradient(44% 36% at 72% 88%, rgba(88, 101, 242, 0.18) 0%, rgba(165, 180, 252, 0.08) 55%, transparent 100%),
-    radial-gradient(46% 34% at 24% 92%, rgba(251, 191, 36, 0.20) 0%, rgba(255, 232, 180, 0.08) 56%, transparent 100%),
-    linear-gradient(180deg, #FFF5EE 0%, #FFFFFF 46%, #F6FBF8 100%);
+    radial-gradient(50% 40% at 4% 4%, rgba(255, 134, 72, 0.42) 0%, rgba(255, 198, 165, 0.22) 48%, transparent 100%),
+    radial-gradient(46% 38% at 96% 8%, rgba(13, 122, 89, 0.30) 0%, rgba(52, 211, 153, 0.14) 50%, transparent 100%),
+    radial-gradient(40% 30% at 50% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.45) 60%, transparent 100%),
+    radial-gradient(48% 40% at 6% 52%, rgba(14, 107, 79, 0.26) 0%, rgba(52, 168, 128, 0.11) 54%, transparent 100%),
+    radial-gradient(46% 40% at 94% 54%, rgba(245, 90, 24, 0.24) 0%, rgba(251, 191, 36, 0.13) 52%, transparent 100%),
+    radial-gradient(46% 36% at 74% 92%, rgba(99, 102, 241, 0.21) 0%, rgba(165, 180, 252, 0.10) 54%, transparent 100%),
+    radial-gradient(48% 36% at 22% 94%, rgba(251, 182, 54, 0.24) 0%, rgba(255, 224, 156, 0.10) 54%, transparent 100%),
+    linear-gradient(180deg, #FFF7F1 0%, #FFFFFF 45%, #F2FAF6 100%);
 }
 
 .color-wash-layer {
@@ -93,18 +94,18 @@ body {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(30% 26% at 18% 22%, rgba(245, 75, 0, 0.15), transparent 72%),
-    radial-gradient(32% 28% at 84% 26%, rgba(11, 95, 70, 0.17), transparent 74%),
-    radial-gradient(30% 26% at 52% 62%, rgba(255, 255, 255, 0.65), transparent 70%),
-    radial-gradient(28% 24% at 22% 76%, rgba(16, 122, 91, 0.15), transparent 74%),
-    radial-gradient(28% 24% at 80% 78%, rgba(88, 101, 242, 0.13), transparent 74%);
-  filter: blur(26px);
-  animation: washDrift 14s ease-in-out infinite alternate;
+    radial-gradient(32% 28% at 16% 20%, rgba(245, 75, 0, 0.16), transparent 72%),
+    radial-gradient(34% 28% at 84% 24%, rgba(13, 118, 86, 0.20), transparent 72%),
+    radial-gradient(30% 24% at 50% 42%, rgba(255, 255, 255, 0.72), transparent 72%),
+    radial-gradient(30% 26% at 20% 76%, rgba(16, 138, 100, 0.18), transparent 74%),
+    radial-gradient(30% 26% at 82% 76%, rgba(99, 102, 241, 0.16), transparent 74%);
+  filter: blur(28px);
+  animation: washDrift 16s ease-in-out infinite alternate;
 }
 
 @keyframes washDrift {
-  0% { transform: translate3d(-1.6%, -1.2%, 0) scale(1); }
-  100% { transform: translate3d(1.6%, 1.4%, 0) scale(1.045); }
+  0% { transform: translate3d(-1.4%, -1%, 0) scale(1); }
+  100% { transform: translate3d(1.4%, 1.2%, 0) scale(1.04); }
 }
 
 .dot-matrix {
@@ -117,13 +118,14 @@ body {
   mask-image: radial-gradient(ellipse 88% 72% at 50% 35%, #000 35%, transparent 94%);
 }
 
+/* Calm background-only parallax light canvas strictly behind cards */
 #shineCanvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 25;
+  z-index: 1;
 }
 
 .topbar,
@@ -215,8 +217,8 @@ body {
 }
 
 .brand-tag {
-  font-size: 0.72rem;
-  color: var(--ink-muted);
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
   font-weight: 600;
 }
 
@@ -486,7 +488,8 @@ body {
 .hero-sub {
   margin: 0 0 18px;
   color: var(--ink-secondary);
-  font-size: 0.94rem;
+  font-size: 0.96rem;
+  font-weight: 500;
   max-width: 60ch;
 }
 
@@ -725,8 +728,9 @@ body {
 
 .step-desc {
   margin: 0;
-  font-size: 0.83rem;
-  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
 }
 
 .step-controls {
@@ -863,7 +867,8 @@ body {
 
 .p-cat {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 600;
   color: var(--ink-muted);
 }
 
@@ -920,12 +925,14 @@ body {
 
 .p-latency {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 600;
   color: var(--ink-muted);
 }
 
 .p-desc {
-  font-size: 0.78rem;
+  font-size: 0.81rem;
+  font-weight: 500;
   color: var(--ink-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -937,8 +944,9 @@ body {
   align-items: center;
   justify-content: space-between;
   padding-top: 9px;
-  border-top: 1px solid rgba(30, 26, 22, 0.06);
-  font-size: 0.7rem;
+  border-top: 1px solid rgba(30, 26, 22, 0.08);
+  font-size: 0.73rem;
+  font-weight: 500;
   color: var(--ink-muted);
   font-family: var(--font-mono);
 }
@@ -1624,9 +1632,9 @@ body {
   gap: 3px;
 }
 
-.r-label { font-size: 0.72rem; color: var(--ink-muted); }
+.r-label { font-size: 0.76rem; font-weight: 600; color: var(--ink-muted); }
 
-.r-value { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+.r-value { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
 
 .mono { font-family: var(--font-mono); }
 
@@ -1772,7 +1780,7 @@ body {
   color: #FFFFFF;
 }
 
-.sla-lbl { font-size: 0.75rem; color: var(--ink-muted); }
+.sla-lbl { font-size: 0.78rem; font-weight: 600; color: var(--ink-muted); }
 
 .sla-val {
   font-family: var(--font-display);
@@ -1825,7 +1833,7 @@ body {
   gap: 3px;
 }
 
-.hash-lbl { font-size: 0.71rem; color: var(--ink-muted); }
+.hash-lbl { font-size: 0.75rem; font-weight: 600; color: var(--ink-muted); }
 
 .hash-item code {
   font-family: var(--font-mono);
@@ -1978,7 +1986,8 @@ body {
 .l-sub {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: 0.72rem;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
@@ -2043,8 +2052,9 @@ body {
 }
 
 .footer-note {
-  font-size: 0.77rem;
-  color: var(--ink-muted);
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
 }
 
 .footer-socials {

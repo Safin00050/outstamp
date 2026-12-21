@@ -127,7 +127,7 @@
     return { ok: res.ok, status: res.status, data: json };
   }
 
-  // Noticeable, Smooth Multi-Color Magnetic Ring + Ribbon Trail + Floating Color Bubbles
+  // Calm Background Parallax Light Orbs & Subtle Ambient Drift (Strictly Behind Cards)
   function initShineCanvas() {
     const canvas = $('shineCanvas');
     if (!canvas) return;
@@ -135,26 +135,14 @@
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const PALETTE = [
-      '245, 75, 0',    // Primus Signal Orange
-      '14, 107, 79',   // Deep Forest Emerald
-      '88, 101, 242',  // Discord Periwinkle Indigo
-      '245, 158, 11',  // Warm Honey Amber
-      '255, 122, 61'   // Warm Primus Coral
+    const mouse = { nx: 0, ny: 0, tnx: 0, tny: 0 };
+    const orbs = [
+      { bx: 0.14, by: 0.22, r: 240, rgb: '245, 75, 0', a: 0.14, depth: 36, speed: 0.00055, phase: 0.2 },
+      { bx: 0.86, by: 0.24, r: 260, rgb: '14, 118, 86', a: 0.15, depth: -42, speed: 0.00048, phase: 1.7 },
+      { bx: 0.18, by: 0.78, r: 250, rgb: '16, 138, 100', a: 0.13, depth: 30, speed: 0.00042, phase: 3.1 },
+      { bx: 0.82, by: 0.80, r: 240, rgb: '99, 102, 241', a: 0.12, depth: -34, speed: 0.00050, phase: 4.5 },
+      { bx: 0.52, by: 0.50, r: 220, rgb: '251, 182, 54', a: 0.10, depth: 24, speed: 0.00038, phase: 2.4 }
     ];
-
-    const pointer = {
-      x: width * 0.5,
-      y: height * 0.25,
-      tx: width * 0.5,
-      ty: height * 0.25,
-      active: false,
-      colorIdx: 0
-    };
-    const trail = [];
-    const bubbles = [];
-    const ripples = [];
-    let lastBubbleAt = 0;
 
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
@@ -162,118 +150,42 @@
     });
 
     window.addEventListener('mousemove', (e) => {
-      pointer.tx = e.clientX;
-      pointer.ty = e.clientY;
-      pointer.active = true;
-
-      trail.push({ x: e.clientX, y: e.clientY, life: 1 });
-      if (trail.length > 20) trail.shift();
-
-      const now = performance.now();
-      if (now - lastBubbleAt > 34) {
-        lastBubbleAt = now;
-        pointer.colorIdx = (pointer.colorIdx + 1) % PALETTE.length;
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 0.45 + Math.random() * 1.1;
-        bubbles.push({
-          x: e.clientX + (Math.random() - 0.5) * 16,
-          y: e.clientY + (Math.random() - 0.5) * 16,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.35,
-          r: 2.6 + Math.random() * 3.4,
-          life: 1,
-          rgb: PALETTE[pointer.colorIdx]
-        });
-        if (bubbles.length > 42) bubbles.shift();
-      }
+      mouse.tnx = (e.clientX / Math.max(1, width)) - 0.5;
+      mouse.tny = (e.clientY / Math.max(1, height)) - 0.5;
     });
 
-    window.addEventListener('mousedown', (e) => {
-      ripples.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 86, alpha: 0.52, rgb: '245, 75, 0' });
-      ripples.push({ x: e.clientX, y: e.clientY, r: 4, maxR: 54, alpha: 0.44, rgb: '14, 107, 79' });
-    });
-
-    function frame() {
+    function frame(now) {
       ctx.clearRect(0, 0, width, height);
-      pointer.x += (pointer.tx - pointer.x) * 0.2;
-      pointer.y += (pointer.ty - pointer.y) * 0.2;
+      mouse.nx += (mouse.tnx - mouse.nx) * 0.06;
+      mouse.ny += (mouse.tny - mouse.ny) * 0.06;
 
-      // Soft tapered multi-color ribbon tail
-      if (trail.length > 2) {
-        for (let i = 1; i < trail.length; i++) {
-          const p0 = trail[i - 1];
-          const p1 = trail[i];
-          p0.life -= 0.045;
-          const ratio = i / trail.length;
-          const alpha = Math.max(0, ratio * 0.34 * p1.life);
-          if (alpha <= 0.01) continue;
-          const rgb = i % 2 === 0 ? '245, 75, 0' : '14, 107, 79';
-          ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = Math.max(1.2, ratio * 5.2);
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-        }
-        while (trail.length && trail[0].life <= 0.02) trail.shift();
-      }
+      for (const orb of orbs) {
+        const driftX = Math.sin(now * orb.speed + orb.phase) * 24;
+        const driftY = Math.cos(now * orb.speed * 0.85 + orb.phase) * 18;
+        const x = orb.bx * width + mouse.nx * orb.depth * 2.2 + driftX;
+        const y = orb.by * height + mouse.ny * orb.depth * 2.2 + driftY;
 
-      // Noticeable soft ambient halo + crisp dual-tone cursor ring
-      if (pointer.active) {
-        const halo = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, 82);
-        halo.addColorStop(0, 'rgba(245, 75, 0, 0.14)');
-        halo.addColorStop(0.5, 'rgba(14, 107, 79, 0.07)');
-        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = halo;
+        const g = ctx.createRadialGradient(x, y, 10, x, y, orb.r);
+        g.addColorStop(0, `rgba(${orb.rgb}, ${orb.a})`);
+        g.addColorStop(0.55, `rgba(${orb.rgb}, ${(orb.a * 0.35).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${orb.rgb}, 0)`);
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, 82, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(245, 75, 0, 0.42)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, 16, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(14, 107, 79, 0.65)';
-        ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, 3.2, 0, Math.PI * 2);
+        ctx.arc(x, y, orb.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Click pulse ripples
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
-        rp.r += 2.6;
-        const a = rp.alpha * (1 - rp.r / rp.maxR);
-        if (a <= 0.01 || rp.r >= rp.maxR) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        ctx.strokeStyle = `rgba(${rp.rgb}, ${a.toFixed(3)})`;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Floating multi-color glossy bokeh dots
-      for (let i = bubbles.length - 1; i >= 0; i--) {
-        const b = bubbles[i];
-        b.x += b.vx;
-        b.y += b.vy;
-        b.life -= 0.021;
-        if (b.life <= 0) {
-          bubbles.splice(i, 1);
-          continue;
-        }
-        const alpha = (b.life * 0.56).toFixed(3);
-        ctx.fillStyle = `rgba(${b.rgb}, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r * (0.65 + 0.35 * b.life), 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // Subtle soft ambient spotlight in the background following cursor gently
+      const sx = (mouse.nx + 0.5) * width;
+      const sy = (mouse.ny + 0.5) * height;
+      const glow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 220);
+      glow.addColorStop(0, 'rgba(245, 75, 0, 0.11)');
+      glow.addColorStop(0.45, 'rgba(14, 118, 86, 0.06)');
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 220, 0, Math.PI * 2);
+      ctx.fill();
 
       requestAnimationFrame(frame);
     }
