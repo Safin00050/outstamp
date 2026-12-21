@@ -127,7 +127,7 @@
     return { ok: res.ok, status: res.status, data: json };
   }
 
-  // Calm Background Parallax Light Orbs & Subtle Ambient Drift (Strictly Behind Cards)
+  // Simple, Light & Silky Floating Halo + Minimal Ring Cursor Animation
   function initShineCanvas() {
     const canvas = $('shineCanvas');
     if (!canvas) return;
@@ -135,14 +135,17 @@
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const mouse = { nx: 0, ny: 0, tnx: 0, tny: 0 };
-    const orbs = [
-      { bx: 0.14, by: 0.22, r: 240, rgb: '245, 75, 0', a: 0.14, depth: 36, speed: 0.00055, phase: 0.2 },
-      { bx: 0.86, by: 0.24, r: 260, rgb: '14, 118, 86', a: 0.15, depth: -42, speed: 0.00048, phase: 1.7 },
-      { bx: 0.18, by: 0.78, r: 250, rgb: '16, 138, 100', a: 0.13, depth: 30, speed: 0.00042, phase: 3.1 },
-      { bx: 0.82, by: 0.80, r: 240, rgb: '99, 102, 241', a: 0.12, depth: -34, speed: 0.00050, phase: 4.5 },
-      { bx: 0.52, by: 0.50, r: 220, rgb: '251, 182, 54', a: 0.10, depth: 24, speed: 0.00038, phase: 2.4 }
-    ];
+    const pointer = {
+      x: width * 0.5,
+      y: height * 0.3,
+      tx: width * 0.5,
+      ty: height * 0.3,
+      ringX: width * 0.5,
+      ringY: height * 0.3,
+      active: false,
+      alpha: 0
+    };
+    const ripples = [];
 
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
@@ -150,42 +153,69 @@
     });
 
     window.addEventListener('mousemove', (e) => {
-      mouse.tnx = (e.clientX / Math.max(1, width)) - 0.5;
-      mouse.tny = (e.clientY / Math.max(1, height)) - 0.5;
+      pointer.tx = e.clientX;
+      pointer.ty = e.clientY;
+      pointer.active = true;
     });
 
-    function frame(now) {
+    document.addEventListener('mouseleave', () => {
+      pointer.active = false;
+    });
+
+    window.addEventListener('mousedown', (e) => {
+      ripples.push({ x: e.clientX, y: e.clientY, r: 12, maxR: 50, alpha: 0.32 });
+      if (ripples.length > 5) ripples.shift();
+    });
+
+    function frame() {
       ctx.clearRect(0, 0, width, height);
-      mouse.nx += (mouse.tnx - mouse.nx) * 0.06;
-      mouse.ny += (mouse.tny - mouse.ny) * 0.06;
 
-      for (const orb of orbs) {
-        const driftX = Math.sin(now * orb.speed + orb.phase) * 24;
-        const driftY = Math.cos(now * orb.speed * 0.85 + orb.phase) * 18;
-        const x = orb.bx * width + mouse.nx * orb.depth * 2.2 + driftX;
-        const y = orb.by * height + mouse.ny * orb.depth * 2.2 + driftY;
+      pointer.alpha += ((pointer.active ? 1 : 0) - pointer.alpha) * 0.1;
+      pointer.x += (pointer.tx - pointer.x) * 0.24;
+      pointer.y += (pointer.ty - pointer.y) * 0.24;
+      pointer.ringX += (pointer.tx - pointer.ringX) * 0.12;
+      pointer.ringY += (pointer.ty - pointer.ringY) * 0.12;
 
-        const g = ctx.createRadialGradient(x, y, 10, x, y, orb.r);
-        g.addColorStop(0, `rgba(${orb.rgb}, ${orb.a})`);
-        g.addColorStop(0.55, `rgba(${orb.rgb}, ${(orb.a * 0.35).toFixed(3)})`);
-        g.addColorStop(1, `rgba(${orb.rgb}, 0)`);
-        ctx.fillStyle = g;
+      if (pointer.alpha > 0.01) {
+        // Soft, light ambient glow centered on cursor
+        const glow = ctx.createRadialGradient(pointer.x, pointer.y, 2, pointer.x, pointer.y, 48);
+        glow.addColorStop(0, `rgba(245, 75, 0, ${(0.14 * pointer.alpha).toFixed(3)})`);
+        glow.addColorStop(0.55, `rgba(14, 118, 86, ${(0.07 * pointer.alpha).toFixed(3)})`);
+        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(x, y, orb.r, 0, Math.PI * 2);
+        ctx.arc(pointer.x, pointer.y, 48, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Single clean silky-lag outer ring (simple and lightly visible)
+        ctx.strokeStyle = `rgba(245, 75, 0, ${(0.34 * pointer.alpha).toFixed(3)})`;
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.arc(pointer.ringX, pointer.ringY, 15, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Subtle emerald micro-center dot
+        ctx.fillStyle = `rgba(14, 118, 86, ${(0.45 * pointer.alpha).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Subtle soft ambient spotlight in the background following cursor gently
-      const sx = (mouse.nx + 0.5) * width;
-      const sy = (mouse.ny + 0.5) * height;
-      const glow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 220);
-      glow.addColorStop(0, 'rgba(245, 75, 0, 0.11)');
-      glow.addColorStop(0.45, 'rgba(14, 118, 86, 0.06)');
-      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 220, 0, Math.PI * 2);
-      ctx.fill();
+      // Clean subtle ripple on click
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 1.9;
+        const a = rp.alpha * (1 - rp.r / rp.maxR);
+        if (a <= 0.008 || rp.r >= rp.maxR) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(245, 75, 0, ${a.toFixed(3)})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       requestAnimationFrame(frame);
     }
