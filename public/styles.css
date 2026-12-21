@@ -1449,6 +1449,14 @@ body {
 .workspace-card,
 .history-card {
   padding: 24px 26px;
+  min-width: 0;
+}
+
+.ws-pane,
+.proof-body,
+.json-block-wrap {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .workspace-head {
@@ -1883,7 +1891,10 @@ body {
   font-size: 0.73rem;
   color: #1E293B;
   max-height: 250px;
+  max-width: 100%;
   overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 /* Recent Stamps Sidebar */
