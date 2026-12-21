@@ -58,8 +58,15 @@ function serveStaticFile(req, res) {
 
 export async function requestListener(req, res) {
   try {
-    const handled = await handleApiRequest(req, res);
-    if (handled) return;
+    const pathname = new URL(req.url || '/', `http://${req.headers?.host || 'localhost'}`).pathname;
+    if (pathname.startsWith('/api/')) {
+      const handled = await handleApiRequest(req, res);
+      if (!handled && !res.headersSent) {
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: 'API route not found' }));
+      }
+      return;
+    }
     serveStaticFile(req, res);
   } catch (err) {
     if (!res.headersSent) {
