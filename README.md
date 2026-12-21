@@ -20,7 +20,7 @@ When a cloud platform, AI API, or crypto exchange goes down, its public status p
 
 ## Key Features
 
-- **8 Curated Live Providers + Custom Statuspage Support:** Monitor and stamp `GitHub`, `Cloudflare`, `OpenAI`, `Claude (Anthropic)`, `Vercel`, `Coinbase`, `Supabase`, and `Figma`, or check any public Statuspage v2 domain (such as `linearstatus.com` or `status.dropbox.com`) with strict SSRF host sanitization.
+- **8 Curated Live Providers + Custom Statuspage Support:** Monitor and stamp `GitHub`, `Cloudflare`, `OpenAI`, `Claude (Anthropic)`, `Vercel`, `Coinbase`, `Supabase`, and `Figma`, or check any public Statuspage v2 domain (such as `status.dropbox.com` or `status.atlassian.com`) with strict SSRF host sanitization.
 - **Real Primus zkTLS ECDSA Verification (`11-Point Check`):** Every live attestation recovers the ECDSA signer against Primus `PADO_ADDRESS` (`0x5Ed3176045F68617B0958a61ac1868875C98C14d`), verifies URL, HTTP method, 4 JSONPath response resolvers (`$.page.name`, `$.page.updated_at`, `$.status.indicator`, `$.status.description`), freshness timestamp, recipient address, and `additionParams.stampHash` binding.
 - **Durable Proof Persistence & Quota Guards:** Signed receipts persist in Private Vercel Blob storage with single-use anti-replay locks (`HTTP 409`), browser SHA-256 Proof-of-Work challenges for guest traffic, per-IP cooldowns, and daily caps so public visitors cannot exhaust developer quota.
 - **Sub-Service & Active Incident Breakdown:** Inspect granular component health (`/api/v2/summary.json`) alongside live incident alerts without spending Primus attestation quota.
