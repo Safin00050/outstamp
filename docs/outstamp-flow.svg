@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 156" width="960" height="156" role="img" aria-label="Outstamp 4-stage verification pipeline">
+  <defs>
+    <linearGradient id="pipeBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFF5EE"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EDF9F4"/>
+    </linearGradient>
+    <linearGradient id="stageO" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF651E"/>
+      <stop offset="100%" stop-color="#E64600"/>
+    </linearGradient>
+    <linearGradient id="stageG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#0B5E45"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="156" rx="22" fill="url(#pipeBg)" stroke="#E8DFD8"/>
+
+  <!-- Connecting Lines with Animated Signal Pulses -->
+  <line x1="224" y1="78" x2="256" y2="78" stroke="#F54B00" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <circle cy="78" r="4.5" fill="#F54B00">
+    <animate attributeName="cx" values="224;256" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+
+  <line x1="464" y1="78" x2="496" y2="78" stroke="#0E6B4F" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <circle cy="78" r="4.5" fill="#0E6B4F">
+    <animate attributeName="cx" values="464;496" dur="1.6s" begin="0.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <line x1="704" y1="78" x2="736" y2="78" stroke="#F54B00" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <circle cy="78" r="4.5" fill="#F54B00">
+    <animate attributeName="cx" values="704;736" dur="1.6s" begin="0.8s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Stage 1 -->
+  <rect x="24" y="24" width="200" height="108" rx="18" fill="#FFFFFF" stroke="#E8DFD8"/>
+  <rect x="38" y="36" width="76" height="22" rx="11" fill="url(#stageO)"/>
+  <text x="76" y="51" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">01 POLL</text>
+  <text x="38" y="82" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="14" fill="#171B20">Fetch Status JSON</text>
+  <text x="38" y="102" font-family="Consolas, monospace" font-size="10.5" fill="#5A6472">/api/v2/status.json</text>
+  <text x="38" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6C7582">4 JSONPath resolvers</text>
+
+  <!-- Stage 2 -->
+  <rect x="260" y="24" width="200" height="108" rx="18" fill="#FFFFFF" stroke="#E8DFD8"/>
+  <rect x="274" y="36" width="84" height="22" rx="11" fill="url(#stageG)"/>
+  <text x="316" y="51" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">02 VERIFY</text>
+  <text x="274" y="82" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="14" fill="#171B20">Primus ECDSA Check</text>
+  <text x="274" y="102" font-family="Consolas, monospace" font-size="10.5" fill="#0B563F">PADO_ADDRESS match</text>
+  <text x="274" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6C7582">proxytls WASM proof</text>
+
+  <!-- Stage 3 -->
+  <rect x="498" y="24" width="200" height="108" rx="18" fill="#FFFFFF" stroke="#E8DFD8"/>
+  <rect x="512" y="36" width="94" height="22" rx="11" fill="url(#stageO)"/>
+  <text x="559" y="51" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">03 CLASSIFY</text>
+  <text x="512" y="82" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="14" fill="#171B20">Outage &amp; SLA Engine</text>
+  <text x="512" y="102" font-family="Consolas, monospace" font-size="10.5" fill="#5A6472">Healthy / Degraded</text>
+  <text x="512" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6C7582">30-day credit tiers</text>
+
+  <!-- Stage 4 -->
+  <rect x="736" y="24" width="200" height="108" rx="18" fill="#FFFFFF" stroke="#E8DFD8"/>
+  <rect x="750" y="36" width="76" height="22" rx="11" fill="url(#stageG)"/>
+  <text x="788" y="51" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">04 SEAL</text>
+  <text x="750" y="82" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="14" fill="#171B20">SHA-256 Receipt</text>
+  <text x="750" y="102" font-family="Consolas, monospace" font-size="10.5" fill="#0B563F">Private Vercel Blob</text>
+  <text x="750" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6C7582">Anti-replay protected</text>
+</svg>

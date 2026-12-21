@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outstamp | Verifiable Outage &amp; SLA Status Proofs</title>
+  <meta name="description" content="Check live cloud, AI, and crypto service status, seal a verifiable Primus Labs zkTLS timestamp receipt, and calculate SLA downtime refunds." />
+  <link rel="icon" type="image/png" href="/outstamp-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="color-wash-layer" aria-hidden="true"></div>
+  <div class="dot-matrix" aria-hidden="true"></div>
+  <canvas id="shineCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-pill-shell">
+      <a href="/" class="brand-lockup" aria-label="Outstamp Home">
+        <img src="/outstamp-logo.png" alt="Outstamp" class="brand-logo" width="44" height="44" />
+        <div class="brand-copy">
+          <span class="brand-title">outstamp</span>
+          <span class="brand-tag">Live Outage &amp; SLA Proof</span>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <button type="button" id="primusPill" class="status-pill" title="View Primus Labs zkTLS engine details">
+          <span class="status-dot" id="primusDot"></span>
+          <span id="primusLabel">Checking SDK...</span>
+        </button>
+
+        <div id="quotaPill" class="quota-pill" title="Daily attestation budget">
+          <span id="quotaLabel">Preview Active</span>
+        </div>
+
+        <button type="button" id="openVerifyModalBtn" class="nav-ghost-btn">
+          Verify JSON
+        </button>
+
+        <div id="accountBar" class="account-bar">
+          <button type="button" id="connectAccountBtn" class="connect-btn">
+            Connect Account
+          </button>
+          <div id="signedInBox" class="signed-in-box hidden">
+            <button type="button" id="accountProfileBtn" class="account-pill" title="Manage connected account">
+              <span id="accountBadgeTag" class="account-badge-tag">DEMO</span>
+              <span id="accountNameText">guest</span>
+            </button>
+            <button type="button" id="navSignOutBtn" class="signout-pill" title="Sign out">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Hero Bento Cluster inspired by Primus Tactile Bento Cards -->
+    <section class="hero-bento">
+      <article class="bento-card hero-intro-card anim-rise">
+        <div class="docked-tab-row">
+          <span class="docked-orange-tab">PRIMUS ZKTLS PROOF</span>
+          <span class="scan-live-note" id="lastScanMeta">Checking 8 live official feeds...</span>
+        </div>
+
+        <div class="hero-intro-body">
+          <h1>Save undeniable proof when a cloud or AI service goes down.</h1>
+          <p class="hero-sub">
+            Public status pages often erase incident history once an outage ends. Pick any service below to capture its live official status into a signed timestamp receipt and check your SLA refund.
+          </p>
+
+          <div class="how-it-works" aria-label="How to use Outstamp in 3 easy steps">
+            <div class="how-step">
+              <span class="how-num">1</span>
+              <span>Pick a service</span>
+            </div>
+            <span class="how-arrow" aria-hidden="true">&rarr;</span>
+            <div class="how-step">
+              <span class="how-num">2</span>
+              <span>Click <strong>Stamp Status</strong></span>
+            </div>
+            <span class="how-arrow" aria-hidden="true">&rarr;</span>
+            <div class="how-step">
+              <span class="how-num">3</span>
+              <span>Verify or calculate SLA</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="hero-metrics-stack anim-rise anim-delay-1">
+        <!-- Bold Primus Orange Highlight Card (Ref: $6.5M RAISED card) -->
+        <div class="orange-hero-card">
+          <span class="peach-pill-top">SAVED STAMPS</span>
+          <div class="orange-hero-value">
+            <span id="statTotalStamps">0</span>
+            <span class="orange-hero-unit">Receipts</span>
+          </div>
+          <div class="orange-hero-bottom">
+            <span class="peach-pill-bottom"><span id="statServices">8</span> OFFICIAL LIVE FEEDS</span>
+          </div>
+        </div>
+
+        <!-- Dual Orange-Capped Mini Cards + Glossy Health Bar (Ref: TOKEN SOLD / FUNDS RAISED card) -->
+        <div class="bento-card mini-stats-tray">
+          <div class="capped-grid">
+            <div class="capped-tile">
+              <div class="capped-head">OUTAGES LOGGED</div>
+              <div class="capped-val" id="statIncidents">0</div>
+            </div>
+            <div class="capped-tile">
+              <div class="capped-head emerald-cap">ZKTLS SIGNED</div>
+              <div class="capped-val" id="statAttestedStamps">0</div>
+            </div>
+          </div>
+
+          <div class="health-bar-shell" aria-label="Live operational feed ratio">
+            <div class="health-bar-track">
+              <div class="health-bar-fill" id="healthProgressFill" style="width: 100%">
+                <span class="health-bar-label" id="healthProgressLabel">Scanning Live Feeds...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: Pick a Service -->
+    <section class="bento-card section-bento anim-rise anim-delay-2" aria-labelledby="step1Heading">
+      <div class="section-top-header">
+        <div class="section-tab-group">
+          <span class="docked-orange-tab">STEP 1 &middot; CHOOSE A SERVICE</span>
+          <div class="section-heading-copy">
+            <h2 id="step1Heading">Live Infrastructure Watchboard</h2>
+            <p class="step-desc">Click any card to select it. Green means healthy; amber or red means an active issue.</p>
+          </div>
+        </div>
+
+        <div class="step-controls">
+          <div class="filter-tabs" id="categoryFilterTabs" role="tablist">
+            <button type="button" class="tab-pill active" data-cat="all">All</button>
+            <button type="button" class="tab-pill" data-cat="ai">AI</button>
+            <button type="button" class="tab-pill" data-cat="cloud">Cloud</button>
+            <button type="button" class="tab-pill" data-cat="dev-crypto">Dev &amp; Crypto</button>
+          </div>
+          <button type="button" id="scanAllBtn" class="gloss-btn">
+            Refresh Live Status
+          </button>
+        </div>
+      </div>
+
+      <div id="providerGrid" class="provider-grid"></div>
+
+      <!-- Inline custom domain checker -->
+      <div class="custom-domain-bar">
+        <div class="custom-bar-left">
+          <span class="custom-bar-title">Check another Statuspage site:</span>
+          <div class="custom-presets">
+            <button type="button" class="chip-btn" data-probe-host="linearstatus.com">linearstatus.com</button>
+            <button type="button" class="chip-btn" data-probe-host="status.dropbox.com">status.dropbox.com</button>
+          </div>
+        </div>
+
+        <form id="customProbeForm" class="custom-probe-form">
+          <div class="custom-input-box">
+            <span class="url-prefix">https://</span>
+            <input
+              type="text"
+              id="customHostInput"
+              placeholder="enter domain (e.g. linearstatus.com)"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Custom Statuspage domain"
+            />
+          </div>
+          <button type="submit" id="probeHostBtn" class="emerald-gloss-btn">Check Site</button>
+        </form>
+      </div>
+      <div id="probeFeedback" class="probe-feedback hidden" role="status"></div>
+    </section>
+
+    <!-- STEP 2: Stamp Current Status -->
+    <section class="bento-card stamp-action-card anim-rise anim-delay-3" aria-labelledby="step2Heading">
+      <div class="stamp-top-row">
+        <div class="selected-service-box">
+          <div id="activeMonogram" class="selected-icon-box">GH</div>
+          <div class="selected-meta">
+            <div class="selected-label-line">
+              <span class="step-pill">STEP 2</span>
+              <span class="selected-eyebrow">SELECTED SERVICE</span>
+            </div>
+            <div class="selected-title-line">
+              <h2 id="step2Heading"><span id="activeServiceName">GitHub</span></h2>
+              <span id="activeHealthBadge" class="health-badge health-none">Operational</span>
+            </div>
+            <div class="selected-sub-line">
+              <span id="activeStatusSummary" class="selected-desc">All Systems Operational</span>
+              <span class="dot-sep">&middot;</span>
+              <a id="activeApiLink" href="https://www.githubstatus.com/api/v2/status.json" target="_blank" rel="noopener noreferrer" class="source-link">
+                Official JSON Feed &nearr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="subcomp-toggle-wrap">
+          <button type="button" id="inspectComponentsBtn" class="gloss-btn">
+            Check Sub-Services
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Sub-Services Drawer -->
+      <div id="componentsDrawer" class="components-drawer hidden">
+        <div class="drawer-head">
+          <span id="componentsTitle" class="drawer-title">Sub-Service Breakdown</span>
+          <button type="button" id="closeComponentsBtn" class="text-btn">Close</button>
+        </div>
+        <div id="activeIncidentsBox" class="incidents-alert hidden"></div>
+        <div id="componentsList" class="components-grid"></div>
+      </div>
+
+      <!-- Easy One-Line Input + Primary CTA -->
+      <div class="stamp-action-bar">
+        <div class="note-input-col">
+          <label for="stampNoteInput">Optional Note (what issue did you notice?)</label>
+          <input
+            type="text"
+            id="stampNoteInput"
+            maxlength="160"
+            placeholder="Optional: e.g. API requests timing out in production"
+          />
+        </div>
+
+        <div class="mode-col">
+          <label>Proof Mode</label>
+          <div class="segmented-control" id="modeSegmented">
+            <button type="button" class="seg-btn active" data-mode="auto">Auto</button>
+            <button type="button" class="seg-btn" data-mode="primus">Primus zkTLS</button>
+            <button type="button" class="seg-btn" data-mode="live-preview">Preview</button>
+          </div>
+        </div>
+
+        <div class="cta-col">
+          <button type="button" id="stampBtn" class="primary-orange-cta">
+            <span id="stampBtnText">Stamp Current Status</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stamp-meta-foot">
+        <span class="session-bind-note" id="recipientBindHint">
+          Session: <strong>guest</strong> (0x0000...0000)
+        </span>
+
+        <div class="mini-pipeline" aria-label="Verification steps">
+          <span class="pipe-chip" id="gatePoll">1. Fetch Feed <em id="timePoll"></em></span>
+          <span class="pipe-chip" id="gateVerify">2. Verify TLS <em id="timeVerify"></em></span>
+          <span class="pipe-chip" id="gateClassify">3. Classify <em id="timeClassify"></em></span>
+          <span class="pipe-chip" id="gateSeal">4. Save Receipt <em id="timeSeal"></em></span>
+        </div>
+      </div>
+
+      <div id="stampBanner" class="feedback-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- STEP 3: Easy Tabbed Workspace + Recent History -->
+    <section class="results-layout" aria-labelledby="step3Heading">
+      <article class="bento-card workspace-card">
+        <div class="workspace-head">
+          <div class="section-tab-group">
+            <span class="docked-orange-tab">STEP 3 &middot; RECEIPT &amp; SLA</span>
+            <div class="section-heading-copy">
+              <h2 id="step3Heading">Stamped Receipt &amp; SLA Refund Tools</h2>
+              <p class="step-desc">Inspect your saved proof, calculate SLA refund credits, or export raw JSON.</p>
+            </div>
+          </div>
+
+          <div class="workspace-tabs" id="workspaceTabs" role="tablist">
+            <button type="button" class="ws-tab active" data-ws-tab="receipt">Receipt &amp; Timeline</button>
+            <button type="button" class="ws-tab" data-ws-tab="sla">SLA Refund Calculator</button>
+            <button type="button" class="ws-tab" data-ws-tab="proof">Technical Proof &amp; JSON</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Receipt & Timeline -->
+        <div id="wsPaneReceipt" class="ws-pane">
+          <div id="certificateEmpty" class="empty-state">
+            <p class="empty-title">No receipt stamped for this service yet.</p>
+            <p class="empty-copy">Click the orange <strong>Stamp Current Status</strong> button in Step 2 above to save a live timestamped status receipt right now.</p>
+          </div>
+
+          <div id="certificateBody" class="receipt-body hidden">
+            <div class="receipt-top-strip">
+              <span id="certSourceTag" class="source-tag">LIVE PREVIEW RECEIPT</span>
+              <div class="receipt-quick-btns">
+                <button type="button" id="quickVerifyBtn" class="emerald-gloss-btn sm-btn">Verify Receipt</button>
+                <button type="button" id="downloadJsonBtn" class="gloss-btn sm-btn">Download .json</button>
+              </div>
+            </div>
+
+            <div class="verdict-card" id="certVerdictBanner">
+              <div class="verdict-head">
+                <span id="certVerdictBadge" class="verdict-title">Operational Verified</span>
+                <span id="certSlaImpact" class="verdict-tag">Within normal uptime target</span>
+              </div>
+              <p id="certVerdictSummary" class="verdict-text"></p>
+            </div>
+
+            <div id="quickVerifyBanner" class="feedback-banner hidden"></div>
+
+            <div class="receipt-grid">
+              <div class="r-cell">
+                <span class="r-label">Reported Status</span>
+                <span class="r-value" id="certProviderDesc">--</span>
+              </div>
+              <div class="r-cell">
+                <span class="r-label">Stamped Time (UTC)</span>
+                <span class="r-value mono" id="certObservedUtc">--</span>
+              </div>
+              <div class="r-cell">
+                <span class="r-label">Provider Updated</span>
+                <span class="r-value mono" id="certProviderUpdated">--</span>
+              </div>
+              <div class="r-cell">
+                <span class="r-label">Stamped By</span>
+                <span class="r-value" id="certAuthor">--</span>
+              </div>
+            </div>
+
+            <div id="certNoteRow" class="receipt-note hidden">
+              <span class="note-badge">Note</span>
+              <span id="certNoteText"></span>
+            </div>
+          </div>
+
+          <div class="timeline-block">
+            <div class="timeline-bar">
+              <span class="timeline-title">Health History Timeline (<span id="timelineCount">0</span> checks)</span>
+              <div class="timeline-legend">
+                <span><i class="dot dot-ok"></i>Healthy</span>
+                <span><i class="dot dot-warn"></i>Degraded</span>
+                <span><i class="dot dot-err"></i>Outage</span>
+              </div>
+            </div>
+            <div class="timeline-box">
+              <svg id="timelineSvg" viewBox="0 0 680 148" preserveAspectRatio="none" aria-label="Service health timeline"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SLA Refund Calculator -->
+        <div id="wsPaneSla" class="ws-pane hidden">
+          <div class="sla-intro">
+            <p>Enter your monthly plan cost and how long the service was down to see if the provider breached their uptime guarantee.</p>
+            <div class="sla-quick-chips">
+              <span class="chip-caption">Quick test scenarios:</span>
+              <button type="button" class="chip-btn" data-sla-preset="15">15m Minor Blip</button>
+              <button type="button" class="chip-btn" data-sla-preset="90">90m SLA Breach</button>
+              <button type="button" class="chip-btn" data-sla-preset="480">8h Major Outage</button>
+            </div>
+          </div>
+
+          <div class="sla-form-grid">
+            <div class="input-block">
+              <label for="slaSpendInput">Monthly Spend (USD)</label>
+              <input type="number" id="slaSpendInput" min="0" max="1000000" step="50" value="500" />
+            </div>
+            <div class="input-block">
+              <label for="slaTierSelect">Promised Uptime Guarantee</label>
+              <select id="slaTierSelect">
+                <option value="99.9">99.9% Standard (43.2m allowed)</option>
+                <option value="99.95">99.95% Business (21.6m allowed)</option>
+                <option value="99.99">99.99% Enterprise (4.32m allowed)</option>
+                <option value="99.5">99.5% Basic (216m allowed)</option>
+              </select>
+            </div>
+            <div class="input-block">
+              <label for="slaDowntimeInput">Total Downtime (Minutes)</label>
+              <input type="number" id="slaDowntimeInput" min="0" max="43200" step="5" value="90" />
+            </div>
+          </div>
+
+          <div class="sla-summary-grid">
+            <div class="sla-stat">
+              <span class="sla-lbl">Allowed Monthly Downtime</span>
+              <span class="sla-val mono" id="slaAllowedOut">43.2m</span>
+            </div>
+            <div class="sla-stat">
+              <span class="sla-lbl">Actual Monthly Uptime</span>
+              <span class="sla-val mono" id="slaActualOut">99.7917%</span>
+            </div>
+            <div class="sla-stat">
+              <span class="sla-lbl">SLA Guarantee Status</span>
+              <span class="sla-val breached" id="slaBreachOut">BREACHED (+46.8m)</span>
+            </div>
+            <div class="sla-stat highlight">
+              <span class="sla-lbl">Estimated Refund (<span id="slaTierPctOut">10%</span> credit)</span>
+              <span class="sla-val mono" id="slaCreditUsdOut">USD 50.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Technical Proof & JSON -->
+        <div id="wsPaneProof" class="ws-pane hidden">
+          <div id="inspectorEmpty" class="empty-state">
+            <p class="empty-title">No receipt selected</p>
+            <p class="empty-copy">Stamp a service or pick any item from Recent Stamps on the right to inspect its cryptographic hashes and JSON.</p>
+          </div>
+
+          <div id="inspectorBody" class="proof-body hidden">
+            <div class="proof-head-row">
+              <span class="proof-id-label">Receipt ID: <code id="inspectorStampId">--</code></span>
+              <div class="proof-btns">
+                <button type="button" id="verifyStampBtn" class="primary-orange-outline">Run 11-Point Check</button>
+                <button type="button" id="copyJsonBtn" class="gloss-btn sm-btn">Copy JSON</button>
+              </div>
+            </div>
+
+            <div class="hash-grid">
+              <div class="hash-item">
+                <span class="hash-lbl">Primus Attestor (PADO_ADDRESS)</span>
+                <code id="inspSigner">--</code>
+              </div>
+              <div class="hash-item">
+                <span class="hash-lbl">Input Binding Hash (SHA-256)</span>
+                <code id="inspStampHash">--</code>
+              </div>
+              <div class="hash-item">
+                <span class="hash-lbl">Evidence Digest (SHA-256)</span>
+                <code id="inspEvidenceDigest">--</code>
+              </div>
+              <div class="hash-item">
+                <span class="hash-lbl">Receipt Seal (SHA-256)</span>
+                <code id="inspStampDigest">--</code>
+              </div>
+            </div>
+
+            <div id="verifyChecksBox" class="checks-panel hidden"></div>
+
+            <div class="json-block-wrap">
+              <div class="json-bar">
+                <span>Raw Receipt Payload</span>
+                <button type="button" id="toggleJsonBtn" class="text-btn">Hide JSON</button>
+              </div>
+              <pre id="rawJsonDrawer" class="raw-json-box"></pre>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Clean Recent Stamps Sidebar -->
+      <aside class="bento-card history-card">
+        <div class="history-head">
+          <span class="docked-orange-tab emerald-tab">RECENT STAMPS</span>
+          <p class="step-desc history-sub">Click any saved stamp to view it.</p>
+        </div>
+
+        <div class="filter-tabs history-tabs" id="ledgerFilterTabs">
+          <button type="button" class="tab-pill active" data-ledger="all">All</button>
+          <button type="button" class="tab-pill" data-ledger="service">Selected</button>
+          <button type="button" class="tab-pill" data-ledger="incidents">Outages</button>
+        </div>
+
+        <div id="ledgerList" class="ledger-list"></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-pill-shell">
+      <div class="footer-brand">
+        <img src="/outstamp-logo.png" alt="Outstamp" class="footer-logo" width="32" height="32" />
+        <div>
+          <span class="footer-name">outstamp</span>
+          <span class="footer-note">Verifiable Outage &amp; SLA Ledger</span>
+        </div>
+      </div>
+
+      <!-- 3D Glossy Social Capsules modeled on Primus Bento Reference -->
+      <nav class="footer-socials" aria-label="Primus Labs official channels">
+        <a href="https://github.com/primus-labs" target="_blank" rel="noopener noreferrer" class="capsule-link capsule-gh">
+          <span class="capsule-orb orb-gh" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <path d="M12 .5C5.65.5.5 5.66.5 12.02c0 5.1 3.3 9.42 7.88 10.95.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.55-3.88-1.55-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.8.56A11.53 11.53 0 0 0 23.5 12.02C23.5 5.66 18.35.5 12 .5Z"/>
+            </svg>
+          </span>
+          <span class="capsule-text">GitHub</span>
+        </a>
+
+        <a href="https://x.com/primus_labs" target="_blank" rel="noopener noreferrer" class="capsule-link capsule-x">
+          <span class="capsule-orb orb-x" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </span>
+          <span class="capsule-text">@primus_labs</span>
+        </a>
+
+        <a href="https://discord.com/invite/pdrNxRrApX" target="_blank" rel="noopener noreferrer" class="capsule-link capsule-dc">
+          <span class="capsule-orb orb-dc" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+            </svg>
+          </span>
+          <span class="capsule-text">Discord</span>
+        </a>
+      </nav>
+
+      <a href="https://primuslabs.xyz" target="_blank" rel="noopener noreferrer" class="powered-primus" aria-label="Powered by Primus Labs">
+        <img src="/primus-badge.png" alt="Primus Labs" class="primus-footer-logo" width="22" height="22" />
+        <span>Powered by Primus Labs</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Connect Account Modal -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="authModalTitle">Connect Account</h3>
+          <p class="modal-sub">Sign in with an EVM wallet, social account, or quick demo name.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-tabs" id="authModalTabs">
+        <button type="button" class="modal-tab active" data-auth-tab="wallets">Wallets &amp; Social</button>
+        <button type="button" class="modal-tab" data-auth-tab="demo">Demo Name</button>
+      </div>
+
+      <div id="authTabWallets" class="modal-tab-pane">
+        <div class="auth-group-label">Crypto Wallets</div>
+        <div class="wallet-list">
+          <button type="button" class="wallet-row" data-wallet-key="bitget">
+            <div class="wallet-left">
+              <img src="/wallets/bitget.png" alt="Bitget Wallet" width="30" height="30" class="wallet-icon" />
+              <div>
+                <span class="wallet-name">Bitget Wallet</span>
+                <span class="wallet-hint" id="hintBitget">Click to connect or get desktop extension</span>
+              </div>
+            </div>
+            <span class="wallet-cta" id="ctaBitget">Connect</span>
+          </button>
+
+          <button type="button" class="wallet-row" data-wallet-key="metamask">
+            <div class="wallet-left">
+              <img src="/wallets/metamask.png" alt="MetaMask" width="30" height="30" class="wallet-icon" />
+              <div>
+                <span class="wallet-name">MetaMask</span>
+                <span class="wallet-hint" id="hintMetamask">Click to connect or get desktop extension</span>
+              </div>
+            </div>
+            <span class="wallet-cta" id="ctaMetamask">Connect</span>
+          </button>
+
+          <button type="button" class="wallet-row" data-wallet-key="rabby">
+            <div class="wallet-left">
+              <img src="/wallets/rabby.png" alt="Rabby Wallet" width="30" height="30" class="wallet-icon" />
+              <div>
+                <span class="wallet-name">Rabby Wallet</span>
+                <span class="wallet-hint" id="hintRabby">Click to connect or get desktop extension</span>
+              </div>
+            </div>
+            <span class="wallet-cta" id="ctaRabby">Connect</span>
+          </button>
+        </div>
+
+        <div id="walletInstallPrompt" class="inline-assist-box hidden"></div>
+
+        <div class="auth-group-label">Social &amp; Email</div>
+        <div class="social-auth-grid">
+          <button type="button" class="social-connect-btn" data-social-provider="gmail">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"/>
+            </svg>
+            <span>Google Connect</span>
+          </button>
+
+          <button type="button" class="social-connect-btn" data-social-provider="x">
+            <span class="social-sq x-sq" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+            </span>
+            <span>X Authorize</span>
+          </button>
+
+          <button type="button" class="social-connect-btn" data-social-provider="discord">
+            <span class="social-sq dc-sq" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028Z"/>
+              </svg>
+            </span>
+            <span>Discord Authorize</span>
+          </button>
+        </div>
+
+        <form id="socialQuickForm" class="inline-assist-box hidden">
+          <div class="assist-head">
+            <strong id="socialQuickTitle">Authorize Social Account</strong>
+            <button type="button" id="cancelSocialQuickBtn" class="text-btn">Cancel</button>
+          </div>
+          <p id="socialQuickNote" class="assist-copy"></p>
+          <div class="assist-form-row">
+            <input type="text" id="socialQuickInput" required />
+            <button type="submit" class="primary-orange-cta sm-cta" id="socialQuickSubmit">Authorize</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="authTabDemo" class="modal-tab-pane hidden">
+        <form id="demoLoginForm" class="demo-form">
+          <div class="input-block">
+            <label for="demoNameInput">Your Name or Handle</label>
+            <input type="text" id="demoNameInput" placeholder="e.g. Safin Ops" maxlength="48" required />
+          </div>
+          <div class="input-block">
+            <label for="demoAddrInput">Optional 0x Wallet Address</label>
+            <input type="text" id="demoAddrInput" placeholder="0x... (optional)" spellcheck="false" />
+          </div>
+          <button type="submit" class="primary-orange-cta full-width">Sign In with Demo Name</button>
+        </form>
+      </div>
+
+      <div id="authModalFeedback" class="feedback-banner hidden"></div>
+
+      <div id="modalSignedInFooter" class="modal-signed-footer hidden">
+        <span id="modalCurrentSessionText">Signed in</span>
+        <button type="button" id="modalSignOutBtn" class="signout-pill">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone Proof Verifier Modal -->
+  <div id="verifyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="verifyModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="verifyModalTitle">Verify Any Primus Proof JSON</h3>
+          <p class="modal-sub">Paste an Outstamp receipt or signed Primus attestation JSON to verify its ECDSA signature.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="verifyModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="verifier-toolbar">
+        <button type="button" id="loadCurrentProofBtn" class="gloss-btn sm-btn">Load Active Stamp JSON</button>
+        <button type="button" id="clearVerifyInputBtn" class="gloss-btn sm-btn">Clear</button>
+      </div>
+
+      <textarea
+        id="verifyJsonTextarea"
+        rows="8"
+        spellcheck="false"
+        placeholder='Paste {"attestation": { ... }} JSON here...'
+      ></textarea>
+
+      <div class="modal-footer-actions">
+        <button type="button" id="runStandaloneVerifyBtn" class="primary-orange-cta">Verify Cryptographic Signature</button>
+      </div>
+
+      <div id="standaloneVerifyResult" class="checks-panel hidden"></div>
+    </div>
+  </div>
+
+  <!-- Primus Engine Status Modal -->
+  <div id="primusModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="primusModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="primusModalTitle">Primus Labs zkTLS Engine</h3>
+          <p class="modal-sub">Runtime configuration for @primuslabs/zktls-core-sdk (v0.3.9).</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="primusModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div id="primusDiagnosticsBody" class="diag-list"></div>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
